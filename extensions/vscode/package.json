@@ -23,7 +23,7 @@
   "description": "The leading open-source AI code agent",
   "publisher": "Continue",
   "engines": {
-    "vscode": "^1.70.0",
+    "vscode": "^1.150.0",
     "node": ">=24.24.0"
   },
   "engine-strict": true,
@@ -702,7 +702,7 @@
     "@types/react-dom": "^18.2.4",
     "@types/request": "^2.48.8",
     "@types/uuid": "^10.0.0",
-    "@types/vscode": "1.70",
+    "@types/vscode": "1.150",
     "@types/ws": "^8.5.4",
     "@typescript-eslint/eslint-plugin": "^5.45.0",
     "@vscode/vsce": "^2.22.0",

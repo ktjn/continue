@@ -158,6 +158,7 @@ describe("SelectionChangeManager", () => {
         store: vi.fn(),
         delete: vi.fn(),
         onDidChange: vi.fn(),
+        keys: vi.fn().mockReturnValue([]),
       },
       extensionUri: { fsPath: "/mock/extension/path" } as any,
       extensionPath: "/mock/extension/path",
@@ -171,6 +172,7 @@ describe("SelectionChangeManager", () => {
       logPath: "/mock/log",
       extensionMode: 1, // Production mode
       extension: {} as any,
+      languageModelAccessInformation: {} as any,
     } as vscode.ExtensionContext;
     let resolveWebviewProtocol: any = undefined;
     const webviewProtocolPromise = new Promise<VsCodeWebviewProtocol>(
