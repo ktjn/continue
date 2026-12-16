@@ -31,11 +31,11 @@ export class AzureApi extends OpenAIApi {
    * @param apiType
    * @returns
    */
-  private _isAzureOpenAI(apiType?: string): boolean {
+  public _isAzureOpenAI(apiType?: string): boolean {
     return apiType === "azure-openai" || apiType === "azure";
   }
 
-  private _getAzureBaseURL(config: z.infer<typeof AzureConfigSchema>): {
+  public _getAzureBaseURL(config: z.infer<typeof AzureConfigSchema>): {
     baseURL: string;
     defaultQuery: Record<string, string>;
   } {
