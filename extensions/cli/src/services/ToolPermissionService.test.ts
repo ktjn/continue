@@ -121,8 +121,8 @@ describe("ToolPermissionService", () => {
       expect(policies).toContainEqual({ tool: "Write", permission: "exclude" });
       expect(policies).toContainEqual({ tool: "Edit", permission: "exclude" });
 
-      // Should allow read tools and bash
-      expect(policies).toContainEqual({ tool: "Bash", permission: "allow" });
+      // Should require confirmation for bash, and allow read tools
+      expect(policies).toContainEqual({ tool: "Bash", permission: "ask" });
       expect(policies).toContainEqual({ tool: "Read", permission: "allow" });
       expect(policies).toContainEqual({ tool: "Search", permission: "allow" });
       expect(policies).toContainEqual({ tool: "List", permission: "allow" });

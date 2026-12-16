@@ -45,7 +45,7 @@ describe("streamChatResponse - Mode Switch During Streaming", () => {
     serviceContainer.set(SERVICE_NAMES.TOOL_PERMISSIONS, updatedState);
 
     // Recompute tools - should now exclude write tools
-    tools = await getRequestTools(true);
+    tools = await getRequestTools(false);
     toolNames = tools.map((t) => t.function.name);
 
     // Should exclude write tools in plan mode
