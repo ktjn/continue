@@ -12,7 +12,7 @@ val isEap get() = environment("RELEASE_CHANNEL").orNull == "eap"
 
 plugins {
     kotlin("jvm") version "2.1.0"
-    id("org.jetbrains.intellij.platform") version "2.7.2"
+    id("org.jetbrains.intellij.platform") version "2.10.0"
     id("org.jetbrains.changelog") version "2.1.2"
     id("org.jetbrains.qodana") version "0.1.13"
 }
@@ -85,11 +85,7 @@ intellijPlatform {
     }
     pluginVerification {
         ides {
-            create("IC", "2025.2")
-            create("IC", "2025.1")
-            create("IC", "2024.3")
-            create("IC", "2024.2")
-            create("IC", "2024.1")
+            recommended()
         }
     }
 }
