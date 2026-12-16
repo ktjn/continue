@@ -65,10 +65,22 @@ export const runTerminalCommandTool: Tool = {
     basePolicy: ToolPolicy,
     parsedArgs: Record<string, unknown>,
   ): ToolPolicy => {
-    return evaluateTerminalCommandSecurity(
+    const evaluatedPolicy = evaluateTerminalCommandSecurity(
       basePolicy,
       parsedArgs.command as string,
     );
+
+    // An explicit automatic policy should only be overridden to block
+    // critical commands, not upgraded to require permission for merely
+    // high-risk ones.
+    if (
+      basePolicy === "allowedWithoutPermission" &&
+      evaluatedPolicy === "allowedWithPermission"
+    ) {
+      return "allowedWithoutPermission";
+    }
+
+    return evaluatedPolicy;
   },
   systemMessageDescription: {
     prefix: `To run a terminal command, use the ${BuiltInToolNames.RunTerminalCommand} tool
