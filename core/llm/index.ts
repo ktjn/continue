@@ -37,7 +37,10 @@ import { Logger } from "../util/Logger.js";
 import mergeJson from "../util/merge.js";
 import { renderChatMessage } from "../util/messageContent.js";
 import { isOllamaInstalled } from "../util/ollamaHelper.js";
-import { withExponentialBackoff } from "../util/withExponentialBackoff.js";
+import {
+  APIError,
+  withExponentialBackoff,
+} from "../util/withExponentialBackoff.js";
 
 import {
   autodetectPromptTemplates,
@@ -463,6 +466,7 @@ export abstract class BaseLLM implements ILLM {
           }
 
           const error = await this.parseError(resp);
+          (error as APIError).response = resp as unknown as Response;
           throw error;
         }
 

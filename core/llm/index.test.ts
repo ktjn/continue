@@ -160,7 +160,7 @@ describe("BaseLLM", () => {
     });
   });
   describe("fetch", () => {
-    // TODO: Implement tests for fetch method
+    // See llm/fetchRetry.test.ts for retry-on-429 behavior.
   });
   describe("*_streamFim", () => {
     // TODO: Implement tests for *_streamFim method
