@@ -13,6 +13,7 @@ export enum BuiltInToolNames {
   ViewDiff = "view_diff",
   LSTool = "ls",
   CreateRuleBlock = "create_rule_block",
+  UpdateMemory = "update_memory",
   RequestRule = "request_rule",
   FetchUrlContent = "fetch_url_content",
   CodebaseTool = "codebase",

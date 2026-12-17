@@ -20,6 +20,7 @@ import { readSkillImpl } from "./implementations/readSkill";
 import { requestRuleImpl } from "./implementations/requestRule";
 import { runTerminalCommandImpl } from "./implementations/runTerminalCommand";
 import { searchWebImpl } from "./implementations/searchWeb";
+import { updateMemoryImpl } from "./implementations/updateMemory";
 import { viewDiffImpl } from "./implementations/viewDiff";
 import { viewRepoMapImpl } from "./implementations/viewRepoMap";
 import { viewSubdirectoryImpl } from "./implementations/viewSubdirectory";
@@ -214,6 +215,8 @@ export async function callBuiltInTool(
       return await readCurrentlyOpenFileImpl(args, extras);
     case BuiltInToolNames.CreateRuleBlock:
       return await createRuleBlockImpl(args, extras);
+    case BuiltInToolNames.UpdateMemory:
+      return await updateMemoryImpl(args, extras);
     case BuiltInToolNames.RequestRule:
       return await requestRuleImpl(args, extras);
     case BuiltInToolNames.CodebaseTool:

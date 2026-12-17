@@ -406,6 +406,13 @@ export function getGlobalPromptsPath(): string {
   return getGlobalFolderWithName("prompts");
 }
 
+// Lives alongside other global rules (~/.continue/rules) so it's picked up by
+// the same alwaysApply loading path as any other global rule, with no
+// separate loader needed.
+export function getMemoryFilePath(): string {
+  return path.join(getGlobalFolderWithName("rules"), "memory.md");
+}
+
 export function readAllGlobalPromptFiles(
   folderPath: string = getGlobalPromptsPath(),
 ): { path: string; content: string }[] {
