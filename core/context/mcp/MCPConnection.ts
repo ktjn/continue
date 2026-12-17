@@ -447,6 +447,21 @@ Org-level secrets can only be used for MCP by Background Agents (https://docs.co
   }
 
   /**
+   * Converts a file:// URI to a local path. fileURLToPath enforces
+   * host-platform path semantics (e.g. requires a drive letter on Windows),
+   * so it throws for a well-formed Unix-style file:// URI (e.g. from a
+   * WSL/SSH-remote/devcontainer workspace) on a Windows host. Fall back to
+   * manually decoding the pathname in that case.
+   */
+  private fileUriToPath(uri: string): string {
+    try {
+      return fileURLToPath(uri);
+    } catch {
+      return decodeURIComponent(new URL(uri).pathname);
+    }
+  }
+
+  /**
    * Resolves the current working directory of the current workspace.
    * @param cwd The cwd parameter provided by user.
    * @returns Current working directory (user-provided cwd or workspace root).
@@ -457,7 +472,7 @@ Org-level secrets can only be used for MCP by Background Agents (https://docs.co
     }
 
     if (cwd.startsWith("file://")) {
-      return fileURLToPath(cwd);
+      return this.fileUriToPath(cwd);
     }
 
     // Return cwd if cwd is an absolute path.
@@ -475,7 +490,7 @@ Org-level secrets can only be used for MCP by Background Agents (https://docs.co
       const resolved = await resolveRelativePathInDir(target, IDE);
       if (resolved) {
         if (resolved.startsWith("file://")) {
-          return fileURLToPath(resolved);
+          return this.fileUriToPath(resolved);
         }
         // Remote URIs (e.g. vscode-remote://ssh-remote+host/path) cannot be
         // used as a local cwd for child_process.spawn(). When the extension

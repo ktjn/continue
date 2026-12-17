@@ -540,8 +540,18 @@ describe("runTerminalCommandImpl", () => {
         const fileUri = "file:///home/user/workspace";
         const expectedPath = "/home/user/workspace";
 
-        // Test that fileURLToPath works correctly with file:// URIs
-        expect(fileURLToPath(fileUri)).toBe(expectedPath);
+        // fileURLToPath enforces host-platform path semantics, so a
+        // well-formed Unix-style file:// URI throws on a Windows host even
+        // though it's valid. resolveWorkingDirectory falls back to manually
+        // decoding the pathname in that case - verify that fallback matches
+        // what fileURLToPath returns natively on Unix.
+        let actualPath: string;
+        try {
+          actualPath = fileURLToPath(fileUri);
+        } catch {
+          actualPath = decodeURIComponent(new URL(fileUri).pathname);
+        }
+        expect(actualPath).toBe(expectedPath);
       });
 
       it("should throw error when trying to convert non-file URI", () => {

@@ -31,7 +31,15 @@ function resolveWorkingDirectory(workspaceDirs: string[]): string {
     try {
       return fileURLToPath(fileWorkspaceDir);
     } catch {
-      // Fall through to default handling
+      // fileURLToPath enforces host-platform path semantics (e.g. requires a
+      // drive letter on Windows), so it throws for a well-formed Unix-style
+      // file:// URI on a Windows host. Fall back to manually decoding the
+      // pathname rather than dropping to the default handling below.
+      try {
+        return decodeURIComponent(new URL(fileWorkspaceDir).pathname);
+      } catch {
+        // Fall through to default handling
+      }
     }
   }
 
@@ -184,7 +192,16 @@ describe("resolveWorkingDirectory", () => {
 
   describe("comparison with fileURLToPath behavior", () => {
     it("should match fileURLToPath decoding for equivalent paths", () => {
-      const fileResult = fileURLToPath("file:///home/user/my%20project");
+      // fileURLToPath throws for this well-formed Unix-style URI on a
+      // Windows host; fall back the same way resolveWorkingDirectory does.
+      let fileResult: string;
+      try {
+        fileResult = fileURLToPath("file:///home/user/my%20project");
+      } catch {
+        fileResult = decodeURIComponent(
+          new URL("file:///home/user/my%20project").pathname,
+        );
+      }
       const wslResult = resolveWorkingDirectory([
         "vscode-remote://wsl+Ubuntu/home/user/my%20project",
       ]);

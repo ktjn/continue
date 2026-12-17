@@ -60,8 +60,16 @@ function resolveWorkingDirectory(workspaceDirs: string[]): string {
     try {
       return fileURLToPath(fileWorkspaceDir);
     } catch {
-      // fileURLToPath can fail on malformed URIs or in some remote environments
-      // Fall through to default handling
+      // fileURLToPath enforces host-platform path semantics (e.g. requires a
+      // drive letter on Windows), so it throws for a Unix-style file:// URI
+      // from a WSL/SSH-remote/devcontainer workspace on a Windows host even
+      // though the URI itself is well-formed. Fall back to manually decoding
+      // the pathname rather than dropping to the home directory default.
+      try {
+        return decodeURIComponent(new URL(fileWorkspaceDir).pathname);
+      } catch {
+        // Malformed URI - fall through to default handling
+      }
     }
   }
 
