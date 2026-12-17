@@ -43,7 +43,7 @@ describe("LocalPlatformClient", () => {
   );
 
   let secretValue: string;
-  let envKeyValues: Record<string, unknown>;
+  let envKeyValues: Record<string, string>;
   let envKeyValuesString: string;
   beforeEach(
     /**generate unique env key value pairs for each test */
@@ -77,8 +77,9 @@ describe("LocalPlatformClient", () => {
     let getContinueDotEnv: Mock;
     beforeEach(async () => {
       const utilPaths = await import("../../util/paths");
-      getContinueDotEnv = vi.fn(() => envKeyValues);
-      utilPaths.getContinueDotEnv = getContinueDotEnv;
+      getContinueDotEnv = vi
+        .spyOn(utilPaths, "getContinueDotEnv")
+        .mockImplementation(() => envKeyValues);
     });
 
     test("should be able to get secrets from ~/.continue/.env files", async () => {
