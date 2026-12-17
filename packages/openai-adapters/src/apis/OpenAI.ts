@@ -41,8 +41,10 @@ export class OpenAIApi implements BaseLlmApi {
 
     // Always create the original OpenAI client for fallback
     this.openai = new OpenAI({
-      // Necessary because `new OpenAI()` will throw an error if there is no API Key
-      apiKey: config.apiKey ?? "",
+      // `new OpenAI()` throws if apiKey is falsy (openai-node now rejects "" too,
+      // not just undefined) -- substitute a placeholder for providers (e.g.
+      // Ollama) that don't require a real key.
+      apiKey: config.apiKey || "not-needed",
       baseURL: this.apiBase,
       fetch: customFetch(config.requestOptions),
       timeout: config?.requestOptions?.timeout || undefined,

@@ -20,7 +20,7 @@ import {
   ResponseFunctionCallArgumentsDoneEvent,
   ResponseIncompleteEvent,
   ResponseInput,
-  ResponseInputAudio,
+  ResponseInputAudioURL,
   ResponseInputContent,
   ResponseInputFile,
   ResponseInputImage,
@@ -61,15 +61,18 @@ function convertImagePart(
   return converted;
 }
 
+// openai's Responses API replaced the old inline {data, format} input_audio
+// shape with a data-URL based one as of openai-node v6. Map the chat
+// completions "wav" | "mp3" format to the MIME type the new shape expects.
 function convertAudioPart(
   part: ChatCompletionContentPartInputAudio,
-): ResponseInputAudio {
+): ResponseInputAudioURL {
+  const mimeType =
+    part.input_audio.format === "wav" ? "audio/wav" : "audio/mpeg";
   return {
     type: "input_audio",
-    input_audio: {
-      data: part.input_audio.data,
-      format: part.input_audio.format,
-    },
+    audio_url: `data:${mimeType};base64,${part.input_audio.data}`,
+    format: { type: mimeType },
   };
 }
 
@@ -85,9 +88,13 @@ function convertFilePart(
   };
 }
 
+// Audio isn't part of ResponseInputContent (text/image/file); it's modeled
+// separately via ResponseInputAudioURL (see ResponseUserInputContent).
+type ResponseInputContentOrAudio = ResponseInputContent | ResponseInputAudioURL;
+
 function convertMessageContentPart(
   part: ChatCompletionContentPart | ChatCompletionContentPartRefusal,
-): ResponseInputContent | undefined {
+): ResponseInputContentOrAudio | undefined {
   switch (part.type) {
     case "text":
       return convertTextPart(part.text);
@@ -107,7 +114,7 @@ function convertMessageContentPart(
 
 function collectMessageContentParts(
   content: ChatCompletionMessageParam["content"],
-): ResponseInputContent[] {
+): ResponseInputContentOrAudio[] {
   if (typeof content === "string") {
     return [convertTextPart(content)];
   }
@@ -115,7 +122,7 @@ function collectMessageContentParts(
     return [];
   }
 
-  const parts: ResponseInputContent[] = [];
+  const parts: ResponseInputContentOrAudio[] = [];
   for (const part of content) {
     const converted = convertMessageContentPart(part);
     if (!converted) {
@@ -305,7 +312,11 @@ export function toResponsesInput(
     }
 
     if (message.role === "system" || message.role === "developer") {
-      const contentParts = collectMessageContentParts(message.content);
+      // Audio content is only modeled for user messages (ResponseMediaUserMessage);
+      // system/developer messages never contain input_audio parts in practice.
+      const contentParts = collectMessageContentParts(message.content).filter(
+        (p): p is ResponseInputContent => p.type !== "input_audio",
+      );
       if (contentParts.length === 0) {
         continue;
       }
