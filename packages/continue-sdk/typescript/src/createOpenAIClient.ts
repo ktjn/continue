@@ -2,7 +2,6 @@ import {
   AssistantUnrolled,
   ContinueProperties,
 } from "@continuedev/config-yaml";
-import fetch, { Response } from "node-fetch";
 import OpenAI from "openai";
 
 /**
@@ -96,10 +95,10 @@ export function createOpenAIClient({
         }
       }
 
-      // Using node-fetch explicitly, otherwise `fetch` has shadowing issues
-      const response = await fetch(url.toString(), modifiedInit as any);
-
-      return response as unknown as Response;
+      // openai-node v5+ relies on the builtin Web fetch API internally
+      // (e.g. streaming reads via Response.body as a Web ReadableStream),
+      // so use the global fetch rather than node-fetch here.
+      return fetch(url.toString(), modifiedInit as RequestInit);
     },
   });
 }
