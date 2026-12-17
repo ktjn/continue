@@ -979,7 +979,9 @@ function sanitizeResponsesInput(input: ResponseInput): ResponseInput {
       )
     )
       return true;
-    return validCallIds.has(item.call_id);
+    // call_id is optional/nullable on FunctionCallOutput; treat a missing
+    // call_id as orphaned too, same as one that doesn't match a known call.
+    return !!item.call_id && validCallIds.has(item.call_id);
   });
 }
 
