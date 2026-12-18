@@ -467,6 +467,114 @@ describe("streamResponseThunk", () => {
     });
   });
 
+  it("should auto-trigger conversation compaction when context is nearly full", async () => {
+    const initialState = getRootStateWithClaude();
+    initialState.session.history = [
+      {
+        message: { id: "1", role: "user", content: "Hello" },
+        contextItems: [],
+      },
+    ];
+    initialState.session.id = "session-123";
+    const mockStore = createMockStore(initialState);
+    const mockIdeMessenger = mockStore.mockIdeMessenger;
+
+    mockIdeMessenger.responses["llm/compileChat"] = {
+      compiledChatMessages: [{ role: "user", content: "Hello" }],
+      didPrune: false,
+      contextPercentage: 0.96,
+    };
+    mockIdeMessenger.responses["conversation/compact"] = undefined;
+    mockIdeMessenger.responses["history/load"] = {
+      sessionId: "session-123",
+      title: "Session summary",
+      workspaceDirectory: "",
+      history: initialState.session.history,
+    };
+    const requestSpy = vi.spyOn(mockIdeMessenger, "request");
+
+    async function* mockStreamGenerator(): AsyncGenerator<
+      AssistantChatMessage[],
+      PromptLog
+    > {
+      yield [{ role: "assistant", content: "Hi there!" }];
+      return {
+        prompt: "Hello",
+        completion: "Hi there!",
+        modelProvider: "anthropic",
+        modelTitle: "Claude 3.5 Sonnet",
+      };
+    }
+    mockIdeMessenger.llmStreamChat = vi
+      .fn()
+      .mockReturnValue(mockStreamGenerator());
+
+    await mockStore.dispatch(
+      streamResponseThunk({
+        editorState: mockEditorState,
+        modifiers: mockModifiers,
+      }) as any,
+    );
+
+    // The auto-compaction background dispatch isn't awaited by the main
+    // thunk, so give its microtasks a chance to settle before asserting.
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(requestSpy).toHaveBeenCalledWith(
+      "conversation/compact",
+      expect.objectContaining({ sessionId: "session-123" }),
+    );
+  });
+
+  it("should not trigger conversation compaction below the auto-compact threshold", async () => {
+    const initialState = getRootStateWithClaude();
+    initialState.session.history = [
+      {
+        message: { id: "1", role: "user", content: "Hello" },
+        contextItems: [],
+      },
+    ];
+    initialState.session.id = "session-123";
+    const mockStore = createMockStore(initialState);
+    const mockIdeMessenger = mockStore.mockIdeMessenger;
+
+    mockIdeMessenger.responses["llm/compileChat"] = {
+      compiledChatMessages: [{ role: "user", content: "Hello" }],
+      didPrune: false,
+      contextPercentage: 0.9,
+    };
+    const requestSpy = vi.spyOn(mockIdeMessenger, "request");
+
+    async function* mockStreamGenerator(): AsyncGenerator<
+      AssistantChatMessage[],
+      PromptLog
+    > {
+      yield [{ role: "assistant", content: "Hi there!" }];
+      return {
+        prompt: "Hello",
+        completion: "Hi there!",
+        modelProvider: "anthropic",
+        modelTitle: "Claude 3.5 Sonnet",
+      };
+    }
+    mockIdeMessenger.llmStreamChat = vi
+      .fn()
+      .mockReturnValue(mockStreamGenerator());
+
+    await mockStore.dispatch(
+      streamResponseThunk({
+        editorState: mockEditorState,
+        modifiers: mockModifiers,
+      }) as any,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(requestSpy).not.toHaveBeenCalledWith(
+      "conversation/compact",
+      expect.anything(),
+    );
+  });
+
   it("should execute streaming flow with tool call execution", async () => {
     // Set up auto-approved tool setting for our test tool
     const stateWithToolSettings = getRootStateWithClaude();

@@ -20,6 +20,16 @@ import {
 } from "../slices/sessionSlice";
 import { ThunkApiType } from "../store";
 import { constructMessages } from "../util/constructMessages";
+import { compactConversation } from "./compactConversation";
+
+// Auto-compact once a conversation is nearly out of context, rather than
+// waiting for the user to notice the ContextStatus indicator (shown starting
+// at 60%) and manually trigger it, or for hard pruning - silent truncation
+// of the oldest messages - to kick in on a later request. Set high (95%)
+// rather than matching the 60% manual-suggestion threshold, since this
+// triggers an extra LLM summarization call and should only fire when
+// actually close to the limit.
+const AUTO_COMPACT_CONTEXT_THRESHOLD = 0.95;
 
 import { modelSupportsNativeTools } from "core/llm/toolSupport";
 import { applyToolOverrides } from "core/tools/applyToolOverrides";
@@ -192,6 +202,19 @@ export const streamNormalInput = createAsyncThunk<
 
     dispatch(setIsPruned(didPrune));
     dispatch(setContextPercentage(contextPercentage));
+
+    const historyLength = getState().session.history.length;
+    const compactionIndex = historyLength - 1;
+    if (
+      contextPercentage >= AUTO_COMPACT_CONTEXT_THRESHOLD &&
+      compactionIndex >= 0 &&
+      !getState().session.compactionLoading[compactionIndex]
+    ) {
+      // Fire-and-forget: summarize history up to (but not including) this
+      // request's new message so the NEXT request benefits from a smaller
+      // context, without delaying the response already in flight.
+      void dispatch(compactConversation({ index: compactionIndex }));
+    }
 
     const start = Date.now();
     const streamAborter = state.session.streamAborter;
