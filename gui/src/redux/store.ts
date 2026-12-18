@@ -13,8 +13,8 @@ import {
 } from "redux-persist";
 import { createFilter } from "redux-persist-transform-filter";
 import autoMergeLevel2 from "redux-persist/lib/stateReconciler/autoMergeLevel2";
-import storage from "redux-persist/lib/storage";
 import { IdeMessenger, IIdeMessenger } from "../context/IdeMessenger";
+import { webviewLocalStorage } from "./webviewLocalStorage";
 import configReducer from "./slices/configSlice";
 import editModeStateReducer from "./slices/editState";
 import indexingReducer from "./slices/indexingSlice";
@@ -92,7 +92,7 @@ const migrations: MigrationManifest = {
 const persistConfig = {
   version: 1,
   key: "root",
-  storage,
+  storage: webviewLocalStorage,
   transforms: [...saveSubsetFilters],
   stateReconciler: autoMergeLevel2,
   migrate: createMigrate(migrations, { debug: false }),
